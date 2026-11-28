@@ -23,6 +23,6 @@ The rack and pinion geometry come from the [Robonine parallel gripper](https://g
 
 The horizontal shaft is a 165 mm cut from B&Q’s [5 mm varnished drawn-steel round bar](https://www.diy.com/departments/varnished-drawn-steel-round-bar-l-1m-dia-5mm/254224_BQ.prd). The model allows 7.5 mm of engagement in the prototype servo adapter and ends flush with the right support. Nominal diameters are 5.2 mm through the pinions and adapter and 5.3 mm through the plain supports. Measure the finished rod before printing a fit sample. The radial holes are 2.5 mm pilots for tapped M3 set screws.
 
-In the assembly, each rack has a rest shoulder that contacts the top beam. The straight section of each opening clears the tooth tips by 2 mm, the back by 0.6 mm and each side by 0.6 mm. Both mouths flare. The guide rods and crossbar bushings guide travel. The standalone rack STL represents the 96.17 mm shoulderless tooth test piece.
+The straight racks pass freely through the top beam. The straight section of each opening clears the tooth tips by 2 mm, the back by 0.6 mm and each side by 0.6 mm. Both mouths flare. The guide rods and crossbar bushings guide travel. The standalone STL matches the 96.17 mm racks on the orange print plate.
 
 The frame and supports are prototype layouts. The fit, full stroke and strength have not been tested. The rack passed the Text-to-CAD PETG check with a 0.25 mm nozzle with warnings about tooth gaps. The 0.4 mm check flagged the fine tooth tips. Test one rack against the original pinion before printing the second.

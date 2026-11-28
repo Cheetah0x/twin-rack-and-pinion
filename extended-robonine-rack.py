@@ -80,9 +80,7 @@ def twin_rack_preview():
     # Lift by whole tooth pitches to preserve the imported mesh phase.
     rest_lift = 11 * PITCH
     bar_z += rest_lift
-    top_face = top_z + beam_thickness / 2
     top_cutters = []
-    shoulders = []
     moving_racks = []
     shaft_radius = 2.5
     shaft_length = 165
@@ -119,13 +117,8 @@ def twin_rack_preview():
         ]
         slot = bd.loft(sections, ruled=True)
         top_cutters.append(slot)
-        # The shoulder overlaps the rack tip and bears on land outside the slot.
-        shoulder = bd.Pos(cx, cy, top_face + 2) * bd.Box(width + 8, bounds.size.Y, 4)
-        supported_rack = placed_rack + shoulder
-        assert supported_rack.is_valid and len(supported_rack.solids()) == 1
-        shoulders.append(shoulder)
-        moving_racks.append(supported_rack)
-        pieces.append(named(supported_rack, f"{name} rack with rest shoulder", drive))
+        moving_racks.append(placed_rack)
+        pieces.append(named(placed_rack, f"{name} rack", drive))
         pieces.append(named(placement * pinion, f"{name} 5 mm shaft pinion", drive))
 
     crossbar = bd.Pos(0, guide_y, bar_z) * bd.Box(134, 12, 8)
@@ -157,9 +150,6 @@ def twin_rack_preview():
             for moving_rack in moving_racks:
                 for lift in (0, 1, 10, 25, 45):
                     assert (beam & (bd.Pos(0, 0, lift) * moving_rack)).volume < 1e-6
-            for shoulder in shoulders:
-                assert (beam & shoulder).volume < 1e-6
-                assert (beam & (bd.Pos(0, 0, -0.05) * shoulder)).volume > 1
         pieces.append(named(beam, f"{name} frame beam", "#55738b"))
     for name, x in (("Left", -76), ("Right", 76)):
         upright = bd.Pos(x, 10, 67) * bd.Box(6, 6, 120)
