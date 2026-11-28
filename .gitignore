@@ -1,0 +1,4 @@
+generated_images/
+reference/
+__pycache__/
+.DS_Store
