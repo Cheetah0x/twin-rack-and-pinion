@@ -69,6 +69,11 @@ def twin_rack_preview():
     drive_z = 105
     rack_bottom = drive_z - rack.bounding_box().max.X
     bar_z = rack_bottom - 4
+    top_z = 130
+    beam_thickness = 6
+    rod_bottom = 7
+    rod_top = top_z + beam_thickness / 2 + 2
+    top_cutters = []
     guide_y = -10
     guide_positions = (-45, 45)
     hardware = "#8f9eab"
@@ -78,7 +83,14 @@ def twin_rack_preview():
 
     for name, x in (("Left", -62), ("Right", 62)):
         placement = bd.Pos(x, 0, drive_z) * side
-        pieces.append(named(placement * rack, f"{name} extended rack", drive))
+        placed_rack = placement * rack
+        bounds = placed_rack.bounding_box()
+        # Clear the full tooth envelope throughout vertical travel.
+        slot = bd.Pos(bounds.center().X, bounds.center().Y, top_z) * bd.Box(
+            bounds.size.X + 0.6, bounds.size.Y + 0.6, beam_thickness + 2
+        )
+        top_cutters.append(slot)
+        pieces.append(named(placed_rack, f"{name} extended rack", drive))
         pieces.append(named(placement * gear, f"{name} original pinion", drive))
 
     crossbar = bd.Pos(0, guide_y, bar_z) * bd.Box(134, 12, 8)
@@ -86,7 +98,8 @@ def twin_rack_preview():
         pocket = bd.Pos(x, guide_y, bar_z) * bd.Cylinder(4.8, 18)
         sleeve = bd.Pos(x, guide_y, bar_z) * (bd.Cylinder(4.7, 15) - bd.Cylinder(3.1, 15))
         crossbar -= pocket
-        rod = bd.Pos(x, guide_y, 67) * bd.Cylinder(3, 120)
+        rod = bd.Pos(x, guide_y, (rod_top + rod_bottom) / 2) * bd.Cylinder(3, rod_top - rod_bottom)
+        top_cutters.append(bd.Pos(x, guide_y, top_z) * bd.Cylinder(3.1, beam_thickness + 2))
         pieces.append(named(rod, f"{name} fixed guide rod", hardware))
         pieces.append(named(sleeve, f"{name} crossbar bushing", moving))
     pieces.append(named(crossbar, "Moving crossbar", moving))
@@ -99,8 +112,13 @@ def twin_rack_preview():
         )
         pieces.append(named(mount, f"{name} shaft support placeholder", hardware))
 
-    for name, z in (("Base", 4), ("Top", 130)):
-        beam = bd.Pos(0, -10, z) * bd.Box(158, 34, 6)
+    for name, z in (("Base", 4), ("Top", top_z)):
+        beam = bd.Pos(0, -10, z) * bd.Box(158, 34, beam_thickness)
+        if name == "Top":
+            for cutter in top_cutters:
+                beam -= cutter
+            assert beam.is_valid and len(beam.solids()) == 1
+            assert all((beam & cutter).volume < 1e-6 for cutter in top_cutters)
         pieces.append(named(beam, f"{name} frame beam", "#55738b"))
     for name, x in (("Left", -76), ("Right", 76)):
         upright = bd.Pos(x, 10, 67) * bd.Box(6, 6, 120)
